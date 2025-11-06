@@ -11,18 +11,7 @@ class BasicInpainting:
 
     @staticmethod
     def inpaint(image, mask, method='telea', radius=5):
-        """
-        Apply inpainting using the specified method
-
-        Args:
-            image: Input image (RGB)
-            mask: Binary mask (255 for regions to inpaint)
-            method: One of 'telea', 'ns', 'bilateral', 'morphological', 'multiscale'
-            radius: Inpainting radius
-
-        Returns:
-            Inpainted image
-        """
+        
         if method == 'telea':
             return BasicInpainting.telea_inpainting(image, mask, radius)
         elif method == 'ns':
@@ -38,19 +27,11 @@ class BasicInpainting:
 
     @staticmethod
     def telea_inpainting(image, mask, radius=5):
-        """
-        Telea's Inpainting Algorithm - Fast marching method
-        Good for smaller regions
-        """
         result = cv2.inpaint(image, mask, inpaintRadius=radius, flags=cv2.INPAINT_TELEA)
         return result
 
     @staticmethod
     def ns_inpainting(image, mask, radius=5):
-        """
-        Navier-Stokes Inpainting
-        Better for larger regions and preserving structure
-        """
         result = cv2.inpaint(image, mask, inpaintRadius=radius, flags=cv2.INPAINT_NS)
         return result
 
@@ -100,14 +81,9 @@ class BasicInpainting:
 
     @staticmethod
     def multiscale_decomposition(image, mask):
-        """
-        Multi-scale decomposition with guided filter
-        Separates base and detail, removes flare from base layer
-        """
-        # Convert to float
+        
         img_float = image.astype(float) / 255.0
 
-        # Create base layer using guided filter (approximation with bilateral)
         base = cv2.bilateralFilter(image, d=15, sigmaColor=80, sigmaSpace=80).astype(float) / 255.0
 
         # Detail layer

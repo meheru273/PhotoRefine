@@ -8,28 +8,11 @@ from scipy import ndimage
 
 
 class WatershedSegmentation:
-    """
-    Watershed algorithm for color segmentation and mask generation
-    Effective for separating regions based on color similarity
-    """
-
     @staticmethod
     def watershed_segmentation(image, n_markers=5, compactness=0.001):
-        """
-        Perform watershed segmentation to create a mask of selected colors
 
-        Args:
-            image: Input image (RGB)
-            n_markers: Number of marker regions
-            compactness: Balance between color similarity and spatial proximity (SLIC parameter)
-
-        Returns:
-            Binary mask of brightest/most saturated regions
-        """
-        # Convert to LAB color space for better color segmentation
         lab = cv2.cvtColor(image, cv2.COLOR_RGB2LAB)
 
-        # Compute markers using SLIC superpixels
         from skimage.segmentation import slic, mark_boundaries
         segments = slic(image, n_segments=n_markers * 10, compactness=compactness,
                        start_label=1, channel_axis=2)
@@ -66,17 +49,6 @@ class WatershedSegmentation:
 
     @staticmethod
     def color_watershed_with_selection(image, seed_points, color_tolerance=30):
-        """
-        Watershed segmentation with user-selected seed points
-
-        Args:
-            image: Input image (RGB)
-            seed_points: List of (x, y) coordinates for seed points
-            color_tolerance: Color tolerance for region growing
-
-        Returns:
-            Binary mask of regions matching seed colors
-        """
         h, w = image.shape[:2]
         markers = np.zeros((h, w), dtype=np.int32)
 
@@ -99,17 +71,7 @@ class WatershedSegmentation:
 
     @staticmethod
     def adaptive_watershed(image, brightness_threshold=200, min_region_size=100):
-        """
-        Adaptive watershed that automatically detects bright regions
 
-        Args:
-            image: Input image (RGB)
-            brightness_threshold: Threshold for detecting bright regions
-            min_region_size: Minimum size of regions to keep
-
-        Returns:
-            Binary mask of detected regions
-        """
         # Convert to grayscale
         gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
 
@@ -121,7 +83,6 @@ class WatershedSegmentation:
         binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel, iterations=2)
         binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=2)
 
-        # Distance transform for watershed
         dist_transform = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
 
         # Find peaks (sure foreground)

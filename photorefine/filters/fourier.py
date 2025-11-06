@@ -14,17 +14,7 @@ class DFTFilter:
 
     @staticmethod
     def remove_uniform_reflection(image, filter_type='notch', **kwargs):
-        """
-        Remove uniform reflection using DFT filtering
 
-        Args:
-            image: Input image (RGB)
-            filter_type: Type of filter ('notch', 'highpass', 'bandreject', 'adaptive')
-            **kwargs: Additional parameters for specific filter types
-
-        Returns:
-            Filtered image with reflection removed
-        """
         if filter_type == 'notch':
             return DFTFilter.notch_filter(image, **kwargs)
         elif filter_type == 'highpass':

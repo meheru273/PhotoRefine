@@ -226,11 +226,9 @@ class ImageProcessor:
         for label_id in range(1, num_features + 1):
             mask = (labeled == label_id).astype(np.uint8)
 
-            # Find boundary points
             eroded = ImageProcessor.erode(mask, kernel_size=3, iterations=1)
             boundary = mask - eroded
 
-            # Get coordinates of boundary points
             points = np.column_stack(np.where(boundary > 0))
 
             if len(points) > 0:
@@ -259,7 +257,6 @@ class ImageProcessor:
             return 0
 
         distances = np.sqrt(np.sum(np.diff(contour, axis=0)**2, axis=1))
-        # Add distance from last to first point
         distances = np.append(distances, np.linalg.norm(contour[-1] - contour[0]))
 
         return np.sum(distances)
@@ -294,7 +291,6 @@ class ImageProcessor:
         """K-means clustering for image segmentation"""
         pixels = image.reshape((-1, 3)).astype(np.float32)
 
-        # Initialize centroids randomly
         np.random.seed(42)
         indices = np.random.choice(len(pixels), n_clusters, replace=False)
         centroids = pixels[indices]
@@ -304,20 +300,16 @@ class ImageProcessor:
             distances = np.sqrt(((pixels[:, np.newaxis] - centroids) ** 2).sum(axis=2))
             labels = np.argmin(distances, axis=1)
 
-            # Update centroids
             new_centroids = np.array([pixels[labels == k].mean(axis=0)
                                      for k in range(n_clusters)])
 
-            # Check convergence
             if np.allclose(centroids, new_centroids):
                 break
 
             centroids = new_centroids
 
-        # Create segmented image
         segmented = centroids[labels].reshape(image.shape)
 
-        # Create mask for brightest cluster
         brightness = np.mean(centroids, axis=1)
         brightest_label = np.argmax(brightness)
         mask = (labels.reshape(image.shape[:2]) == brightest_label).astype(np.uint8) * 255

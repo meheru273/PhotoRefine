@@ -10,9 +10,6 @@ from .image_processor import ImageProcessor
 
 
 class BlobRemovalProcessor:
-    """
-    Advanced blob removal processor with history management and multi-pass filtering
-    """
 
     def __init__(self):
         self.original_image = None
